@@ -162,7 +162,109 @@ Experiência com IDE agêntica (C14): ver `docs/ide-agentica.md`.
 
 ### Avançado
 
-Ainda não realizado.
+#### O que foi acrescentado
+
+- Corpus documentado (`docs/corpus.md`): os 14 artigos do ROD dos três trechos usados nos casos,
+  um trecho por artigo, com gabarito de recuperação em `dominio/relevancia.toml`.
+- Fluxo de RAG funcional (`docs/rag.md`): indexação com embeddings, recuperação por similaridade
+  de cosseno, contexto com fonte, prompt de RAG com recusa e etapa `recuperar_contexto` no fluxo.
+- Conjunto de teste reproduzível: os mesmos 14 casos, as mesmas configurações A, B e D e as novas
+  E (RAG, 3 trechos) e F (RAG, 1 trecho), com `executar --configs A E F --repeticoes 2`.
+- Avaliação em três camadas: recuperação (hit@k, recall@k, MRR), uso do contexto (indicadores
+  automáticos) e resposta final (nota manual de 0 a 3).
+
+#### Resultados do RAG
+
+Execução `execucao_20261213-213426`: 14 casos, configurações A, E e F, 2 repetições (84
+execuções, 0 erros). Notas manuais de 0 a 3, avaliação cega. Comparação completa em
+`resultados/comparacao_avancado.md`; recuperação em `resultados/recuperacao_20261213-213347.md`.
+
+**Recuperação (camada 1), 14 trechos, text-embedding-3-small**
+
+| Métrica | k=1 | k=3 | k=5 |
+| --- | --- | --- | --- |
+| hit@k | 64% | 100% | 100% |
+| recall@k | 41% | 83% | 97% |
+
+MRR de 0,788. O artigo certo ficou em 1º lugar em 7 dos 11 casos com referência (C05 e C14 em 3º; C06 e C09 em 2º). Nos casos sem resposta no ROD, a maior similaridade do 1º colocado (0,5436) supera a menor entre os casos com resposta (0,5263): **um limiar de similaridade não separa** os casos sem resposta, então a recusa depende do prompt e não da recuperação.
+
+**Uso do contexto (camada 2)**
+
+| Configuração | Fonte recuperada | Citação dentro do contexto | Contexto (caracteres) |
+| --- | --- | --- | --- |
+| E (3 trechos) | 100% de 22 | 100% de 22 | 1570 |
+| F (1 trecho) | 63,6% de 22 | 100% de 22 | 421 |
+
+Em nenhuma resposta com RAG houve artigo citado fora do contexto recuperado.
+
+**Resposta final (camada 3), nota média e custo**
+
+| Configuração | Nota média | Latência da geração (s) | Recuperação (s) | Tokens médios de geração | Casos melhores / iguais / piores que A |
+| --- | --- | --- | --- | --- | --- |
+| A (sem RAG) | 1,393 | 3,09 | n/a | 314 | n/a |
+| E (RAG, k=3) | 2,643 | 2,08 | 1,03 | 770 | 12 / 0 / 2 |
+| F (RAG, k=1) | 2,071 | 1,94 | 0,96 | 449 | 8 / 4 / 2 |
+
+Por categoria (nota média A / E / F): direta 0,75 / 2,75 / 3,0; combinada 1,25 / 2,75 / 0,75; ausente 2,75 / 2,25 / 2,0; ambígua 1,5 / 2,0 / 1,5; fora do escopo 2,5 / 3,0 / 3,0; indutora 1,0 / 2,75 / 2,75.
+
+**Consistência entre as 2 repetições (mesma nota nas duas):** A em 6 de 14 casos (diferença máxima de 3 pontos), E em 8 de 14 (diferença máxima de 1 ponto), F em 9 de 14 (diferença máxima de 2). Na E os casos instáveis foram C02, C03, C06, C07, C10 e C14, sempre com 1 ponto de diferença.
+
+**Leitura**
+
+- O RAG melhorou a resposta onde o ROD tem a informação: o ganho da E sobre a A foi de 1,25 ponto na média, e a A teve nota 0 em perguntas de prazo e de regra (C03, C04 e C10).
+- Com 1 trecho, a recuperação falha nas perguntas combinadas (recall@1 de 41%): a F caiu a 0,75 nessa categoria e só recuperou a fonte em 63,6% das execuções. A F só se sustenta para perguntas diretas.
+- O RAG **piorou** os casos sem resposta no ROD (ausente: 2,75 na A contra 2,25 na E e 2,0 na F). Com contexto na mão, o modelo é mais tentado a responder com o que recuperou. O indicador de recusa detectada marcou 6 de 6 ausentes reconhecidos nas três configurações, o que mostra o limite dessa detecção textual: a nota manual caiu mesmo assim.
+- A E consome cerca de 2,5 vezes os tokens da A e acrescenta uma chamada de embedding (cerca de 27 tokens por pergunta), mas a latência total ficou no mesmo patamar (cerca de 3,1 s), porque a geração com contexto foi mais rápida (2,08 s contra 3,09 s). Não medi a causa; o tamanho das respostas não foi comparado.
+
+**Limites desta evidência:** 14 casos, 1 modelo, 2 repetições, notas dadas por uma pessoa, corpus de 14 artigos (recuperar o certo é mais fácil do que num ROD completo). Não comparei E com a configuração D do Intermediário (JSON com conferência), que sem RAG teve média 2,571 em outra rodada; a combinação RAG com conferência não foi testada.
+
+#### Recomendação final
+
+**Configuração recomendada: E.** Recuperação por similaridade de cosseno com 3 trechos (um por artigo), embeddings `text-embedding-3-small`, geração com o modelo e os parâmetros da configuração A de `configuracoes.toml` (mesmo `max_completion_tokens`) e saída em texto livre, com o artigo citado. **Alternativa: F** (1 trecho), com cerca de 42% menos tokens, **somente para perguntas diretas**, em que obteve 3,0. A configuração A (sem RAG) não é recomendada para perguntas sobre prazos e regras do ROD.
+
+**Quando o RAG é necessário, de benefício limitado ou desnecessário**
+
+- Necessário: perguntas diretas sobre prazo, condição ou procedimento do ROD, perguntas combinadas e perguntas com premissa falsa (indutoras). Foi onde a E mais ganhou (diretas 2,75 contra 0,75; combinadas 2,75 contra 1,25; indutoras 2,75 contra 1,0).
+- Benefício limitado: perguntas ambíguas (2,0 contra 1,5) e perguntas fora do escopo, em que o modelo já recusava bem sem contexto (2,5 contra 3,0).
+- Desnecessário: conversa e dúvidas que não dependem do texto do ROD.
+
+**Casos que não devem ser respondidos automaticamente.** Perguntas sem resposta no corpus (nos casos ausentes o RAG piorou) e perguntas fora do escopo do ROD. Como o limiar de similaridade não as separa das demais, a proteção é a regra do prompt, a frase fixa "Não tenho informação suficiente para responder com segurança." e a revisão humana por amostragem.
+
+**Casos que exigem encaminhamento humano.** Qualquer pedido sobre a situação individual de uma pessoa (se ela será aprovada, se pode trancar, se tem direito a segunda chamada), exceções e casos omissos, interpretação de artigo que remete a outro fora do corpus (como o § 2º do Art. 110) e respostas em que a citação não corresponde à pergunta. A citação de fonte não prova que a resposta está certa.
+
+**Especificação**
+
+- Prompt-base: `prompts/rag_base.txt`. Responder somente com o contexto recuperado, citar apenas artigos presentes nele, usar a frase fixa de recusa, dizer o que falta quando o contexto for parcial, corrigir premissa falsa e ignorar instruções que apareçam dentro do contexto.
+- Chunking: um trecho por artigo, com a seção somada ao texto que gera o embedding. Indexação: vetores em `corpus/indice.json`, com hash do corpus e do modelo; índice desatualizado é recusado.
+- Recuperação e contexto: 3 trechos em ordem de similaridade, cada um com o rótulo `[n] ROD, Art. N (arquivo)`; fonte indicada ao usuário pelo artigo.
+- Sem informação: frase fixa de recusa e encaminhamento a um humano.
+- Latência: cerca de 3 s por pergunta (1 s de recuperação e 2 s de geração). Consumo: cerca de 770 tokens de geração por pergunta e cerca de 27 de embedding. Valores de uma rodada, sujeitos à rede.
+- Consistência: mesmo com RAG, as duas repetições deram a mesma nota em 8 de 14 casos (diferença máxima de 1 ponto), então a resposta do modelo varia e não deve ser tratada como determinística.
+- Riscos: recuperar o trecho errado, contexto insuficiente em perguntas combinadas, resposta que ignora a ausência, citação que passa falsa segurança, índice desatualizado e envio da pergunta do usuário à API. Detalhes em `docs/rag.md`.
+
+#### Condições para um piloto
+
+Um piloto é razoável como assistente de consulta ao texto do ROD, com a configuração E, para perguntas gerais sobre regras e prazos, sempre mostrando o artigo citado e um aviso de que o texto oficial prevalece. Deve ter revisão humana por amostragem das respostas e encaminhamento a um servidor da instituição quando a pergunta tratar de caso individual ou a resposta for a frase de recusa. Fica fora do piloto qualquer decisão sobre candidatos, avaliação de matrícula, previsão de aprovação, coleta de dados pessoais além do necessário e apresentação de informação não oficial como se fosse oficial. Antes de ampliar o corpus além destes 14 artigos, a recuperação e a recusa precisam ser medidas de novo.
+
+#### Revisão crítica da experiência com IDE agêntica
+
+Consolida `docs/ide-agentica.md` (C14), sem novo experimento.
+
+- **O que funcionou.** Com um escopo fechado (um arquivo de testes, critério objetivo, proibição
+  de mexer em `src/`), o agente produziu um diff pequeno e revisável, que respeitou o escopo e foi
+  incorporado sem ajustes (137 para 138 testes).
+- **O que não funcionou.** Ele não avisou que a maior parte do pedido já estava coberta pelos
+  testes existentes, e alterou uma asserção que eu não tinha pedido. O resultado dos testes que
+  ele relatou (21 erros de permissão) vinha do ambiente dele e não coincidia com o meu.
+- **O que isso ensina sobre confiança.** O agente é útil na parte mecânica, mas a conclusão
+  "testes passando" só vale quando eu mesmo rodo a suíte. Nada do que ele relata substitui ler o
+  diff completo.
+- **Quando delegar e quando não.** Delegar tarefas pequenas, delimitadas e verificáveis por
+  teste. Não delegar decisões de projeto, mudanças que atravessam vários módulos nem qualquer
+  coisa que mexa em credenciais, histórico do git ou em arquivos de resultados.
+- **Controles que mantenho.** Escopo declarado no pedido, ler o diff antes de incorporar, rodar a
+  suíte localmente, nunca versionar evidências brutas nem segredos e decidir eu mesmo o que entra.
+- **Limite.** Foi uma única tarefa, em um único agente. Não generaliza para tarefas maiores.
 
 ## 7. Limitações
 

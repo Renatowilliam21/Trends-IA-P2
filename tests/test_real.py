@@ -21,3 +21,16 @@ def test_mesmo_caso_nas_configuracoes_a_e_b():
     for r in registros:
         assert r["erro"] == "", r["erro"]
         assert r["resposta"] and float(r["latencia_s"]) > 0
+
+
+def test_embeddings_reais_devolvem_um_vetor_por_texto():
+    """Chama a API de embeddings (custo mínimo). Confere a forma da resposta, não a qualidade."""
+    from config import carregar_rag
+    from embeddings import chamar_embeddings
+    dados, _ = carregar_configuracoes()
+    servico = carregar_servico(dados)
+    corpo = {"model": carregar_rag().modelo_embedding,
+             "input": ["Qual a média mínima?", "Prazo da segunda chamada"]}
+    resposta = chamar_embeddings(corpo, servico)
+    assert len(resposta.vetores) == 2 and len(resposta.vetores[0]) == len(resposta.vetores[1]) > 100
+    assert resposta.latencia_s > 0

@@ -17,6 +17,8 @@ COLUNAS = [
     "latencia_s", "tokens_entrada", "tokens_saida", "tokens_total", "consumo_medida",
     "consumo_valor", "formato_valido", "motivo_formato", "recusa_detectada", "erro",
     "resposta", "nota", "observacao",
+    "recuperados", "latencia_recuperacao_s", "tokens_embedding", "contexto_chars",
+    "recuperou_fonte", "artigos_citados", "citacao_no_contexto",
 ]
 
 
@@ -29,14 +31,16 @@ def novo_id():
 
 
 def executar_caso(caso, config, servico, execucao_id, repeticao=1, chamar=chamar_modelo,
-                  params=None, registro=None, dormir=time.sleep, sinal=None, pergunta=None):
+                  params=None, registro=None, dormir=time.sleep, sinal=None, pergunta=None,
+                  recuperador=None):
     """Executa UM caso em UMA configuração e devolve o registro (nunca levanta erro previsto)."""
     return executar_fluxo(caso, config, servico, execucao_id, repeticao, chamar, params,
-                          registro, dormir, pergunta=pergunta, agora=agora, sinal=sinal)
+                          registro, dormir, pergunta=pergunta, agora=agora, sinal=sinal,
+                          recuperador=recuperador)
 
 
 def executar(casos, configs, servico, repeticoes=1, chamar=chamar_modelo, ao_terminar=None,
-             params=None, registro=None, dormir=time.sleep, execucao_id=None):
+             params=None, registro=None, dormir=time.sleep, execucao_id=None, recuperador=None):
     """Roda todos os casos em todas as configurações.
 
     A ordem intercala as configurações em cada caso (repetição, caso, configuração) para que
@@ -55,7 +59,8 @@ def executar(casos, configs, servico, repeticoes=1, chamar=chamar_modelo, ao_ter
             for config in configs:
                 sinal = {}
                 linha = executar_caso(caso, config, servico, execucao_id, repeticao, chamar,
-                                      params, registro, dormir, sinal)
+                                      params, registro, dormir, sinal,
+                                      recuperador=recuperador)
                 registros.append(linha)
                 if ao_terminar:
                     ao_terminar(linha)

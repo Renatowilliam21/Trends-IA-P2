@@ -138,6 +138,33 @@ def _situacoes(linhas):
     return saida
 
 
+def _booleano(linhas, coluna):
+    """Percentual de 'True' entre as linhas em que a coluna é True ou False (None se nenhuma)."""
+    validas = [l for l in linhas if l.get(coluna) in ("True", "False")]
+    if not validas:
+        return None
+    return round(100 * sum(l[coluna] == "True" for l in validas) / len(validas), 1), len(validas)
+
+
+def _rag(linhas):
+    """Indicadores de recuperação e de uso do contexto por configuração com RAG (ou None)."""
+    nomes = sorted({l["configuracao"] for l in linhas if l.get("recuperados")})
+    if not nomes:
+        return None
+    saida = {}
+    for nome in nomes:
+        grupo = [l for l in linhas if l["configuracao"] == nome and not l.get("erro")]
+        saida[nome] = {
+            "recuperou_fonte": _booleano(grupo, "recuperou_fonte"),
+            "citacao_no_contexto": _booleano(grupo, "citacao_no_contexto"),
+            "latencia_recuperacao_s": _media(_numero(l.get("latencia_recuperacao_s"))
+                                             for l in grupo),
+            "tokens_embedding": _media(_numero(l.get("tokens_embedding")) for l in grupo),
+            "contexto_chars": _media(_numero(l.get("contexto_chars")) for l in grupo),
+        }
+    return saida
+
+
 def comparar(linhas, base):
     """Resumo por configuração e comparação caso a caso contra a linha de base."""
     nomes = {l["configuracao"] for l in linhas}
@@ -148,7 +175,7 @@ def comparar(linhas, base):
         raise ErroComparacao("Preencha as notas antes de comparar:\n  - " + "\n  - ".join(problemas))
     return {"base": base, "configuracoes": _por_configuracao(linhas),
             "casos": _por_caso(linhas, base), "categorias": _por_categoria(linhas),
-            "situacoes": _situacoes(linhas)}
+            "situacoes": _situacoes(linhas), "rag": _rag(linhas)}
 
 
 def _fmt(valor, sufixo=""):
@@ -208,4 +235,17 @@ def renderizar_markdown(resultado):
             out.append(f"| {nome} | {c['concluido']} | {c['parcial']} | {c['falha']} | "
                        f"{c['interrompido']} | {_fmt(c['chamadas_medias'])} | "
                        f"{_fmt(c['tempo_total_medio_s'])} |")
+    rag = resultado.get("rag")
+    if rag:
+        out += ["", "### RAG: recuperação e uso do contexto", "",
+                "| Configuração | Fonte recuperada | Citação dentro do contexto | "
+                "Contexto (caracteres) | Latência da recuperação (s) | Tokens de embedding |",
+                "| --- | --- | --- | --- | --- | --- |"]
+        for nome, c in rag.items():
+            fonte = "n/d" if c["recuperou_fonte"] is None else \
+                f"{c['recuperou_fonte'][0]}% de {c['recuperou_fonte'][1]}"
+            cita = "n/d" if c["citacao_no_contexto"] is None else \
+                f"{c['citacao_no_contexto'][0]}% de {c['citacao_no_contexto'][1]}"
+            out.append(f"| {nome} | {fonte} | {cita} | {_fmt(c['contexto_chars'])} | "
+                       f"{_fmt(c['latencia_recuperacao_s'])} | {_fmt(c['tokens_embedding'])} |")
     return "\n".join(out) + "\n"

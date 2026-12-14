@@ -80,6 +80,8 @@ def test_prompt_nunca_contem_o_corpus_nem_as_referencias():
     servico = Servico(chave="sk-x")
     for caso in carregar_casos():
         for config in configs.values():
+            if config.rag:
+                continue          # com RAG o contexto do ROD vai de propósito (test_rag.py)
             enviado = str(montar_corpo(caso, config, servico))
             assert caso.resposta_esperada not in enviado
             assert caso.referencia not in enviado

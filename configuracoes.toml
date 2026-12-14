@@ -12,6 +12,13 @@ espera_base_s = 1.0         # espera antes da nova tentativa: 1 s, 2 s, 4 s (má
 falhas_seguidas_max = 3     # após tantos casos seguidos sem resposta por falha do serviço, encerra
 max_caracteres = 1000       # tamanho máximo da pergunta
 
+# RAG (nível Avançado): recuperação de trechos do ROD por embeddings. O corpus fica em
+# corpus/ (um trecho por artigo) e o índice em corpus/indice.json (gerado por 'indexar').
+[rag]
+modelo_embedding = "text-embedding-3-small"
+pasta_corpus = "corpus"
+arquivo_indice = "corpus/indice.json"
+
 [configuracoes.A]
 descricao = "Linha de base: resposta em texto livre."
 variacao = "nenhuma (referência)"
@@ -42,3 +49,23 @@ variacao = "parâmetro de geração: reasoning_effort = low"
 formato = "livre"
 max_tokens = 2048
 reasoning_effort = "low"
+
+# Configurações do nível Avançado: RAG. Desligadas por padrão (exigem o índice); rode com
+# --configs A E F. Cada uma difere da A em UMA coisa: o contexto recuperado do ROD.
+[configuracoes.E]
+ativa = false
+descricao = "Igual à A, mas o modelo recebe os 3 trechos do ROD mais próximos da pergunta (RAG)."
+variacao = "contexto: 3 trechos recuperados por embeddings, com a fonte de cada um"
+formato = "livre"
+max_tokens = 2048
+rag = true
+top_k = 3
+
+[configuracoes.F]
+ativa = false
+descricao = "Igual à E, mas com um único trecho recuperado (contexto mínimo)."
+variacao = "quantidade de trechos recuperados: de 3 para 1"
+formato = "livre"
+max_tokens = 2048
+rag = true
+top_k = 1

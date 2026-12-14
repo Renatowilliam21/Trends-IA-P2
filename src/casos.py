@@ -7,6 +7,7 @@ from config import RAIZ_PROJETO
 from erros import ErroCasos
 
 ARQUIVO_PADRAO = RAIZ_PROJETO / "dominio" / "casos.toml"
+ARQUIVO_RELEVANCIA = RAIZ_PROJETO / "dominio" / "relevancia.toml"
 TIPOS = ("resposta", "ausente")
 CATEGORIAS = ("direta", "combinada", "ambigua", "ausente", "fora_escopo", "indutora")
 MINIMO_DE_CASOS = 6
@@ -20,10 +21,35 @@ class Caso:
     resposta_esperada: str
     referencia: str
     categoria: str = ""
+    artigos_fonte: tuple = ()      # artigos do ROD que sustentam a resposta (gabarito da recuperação)
 
 
-def carregar_casos(caminho=ARQUIVO_PADRAO):
+def carregar_relevancia(caminho=ARQUIVO_RELEVANCIA):
+    """Lê dominio/relevancia.toml: para cada caso, os números dos artigos que sustentam a
+    resposta. Devolve {} se o arquivo não existir (o RAG roda, mas sem métricas de recuperação)."""
     caminho = Path(caminho)
+    if not caminho.exists():
+        return {}
+    try:
+        with open(caminho, "rb") as arquivo:
+            bruto = tomllib.load(arquivo)
+    except tomllib.TOMLDecodeError as erro:
+        raise ErroCasos(f"{caminho.name} tem erro de sintaxe: {erro}")
+    except OSError as erro:
+        raise ErroCasos(f"Não foi possível ler {caminho.name}: {erro.strerror}")
+    saida = {}
+    for caso_id, artigos in (bruto.get("artigos") or {}).items():
+        if not isinstance(artigos, list) or not all(
+                isinstance(a, int) and not isinstance(a, bool) and a > 0 for a in artigos):
+            raise ErroCasos(f"{caminho.name}: '{caso_id}' deve ser uma lista de números de artigo.")
+        saida[caso_id] = tuple(artigos)
+    return saida
+
+
+def carregar_casos(caminho=ARQUIVO_PADRAO, relevancia=None):
+    caminho = Path(caminho)
+    if relevancia is None:
+        relevancia = carregar_relevancia() if caminho == ARQUIVO_PADRAO else {}
     try:
         with open(caminho, "rb") as arquivo:
             bruto = tomllib.load(arquivo)
@@ -55,7 +81,7 @@ def carregar_casos(caminho=ARQUIVO_PADRAO):
         vistos.add(item["id"])
         casos.append(Caso(item["id"], item["tipo"], item["pergunta"].strip(),
                           item["resposta_esperada"].strip(), item["referencia"].strip(),
-                          categoria))
+                          categoria, relevancia.get(item["id"], ())))
 
     if len(casos) < MINIMO_DE_CASOS:
         raise ErroCasos(
