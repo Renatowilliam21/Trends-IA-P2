@@ -53,6 +53,13 @@ def test_json_dentro_de_bloco_de_codigo_e_desvio_recuperado():
     assert r.texto == JSON_OK["resposta"]          # ainda dá para avaliar a resposta
 
 
+def test_json_com_texto_antes_e_depois():
+    texto = "Resultado: " + json.dumps(JSON_OK) + " Fim."
+    r = processar("json", texto)
+    assert not r.formato_valido and "cercado" in r.motivo
+    assert r.texto == JSON_OK["resposta"]
+
+
 def test_texto_que_nao_e_json():
     r = processar("json", "A média é 7,0.")
     assert not r.formato_valido and "não é JSON" in r.motivo and r.texto == "A média é 7,0."
@@ -77,4 +84,4 @@ def test_json_sem_chaves():
 
 def test_json_que_nao_e_objeto():
     r = processar("json", "[1, 2, 3]")
-    assert not r.formato_valido
+    assert not r.formato_valido and "não é um objeto JSON" in r.motivo
