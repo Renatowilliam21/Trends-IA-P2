@@ -15,7 +15,9 @@ MODELO_PADRAO = "gpt-5.6-terra"
 TIMEOUT_PADRAO = 60
 FORMATOS = ("livre", "json", "conferir")
 CAMPOS_ACEITOS = {"ativa", "descricao", "variacao", "formato", "max_tokens",
-                  "temperature", "reasoning_effort"}
+                  "temperature", "reasoning_effort", "rag", "top_k"}
+TOP_K_PADRAO = 3
+MODELO_EMBEDDING_PADRAO = "text-embedding-3-small"
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,8 @@ class ConfigGeracao:
     temperature: float | None = None
     reasoning_effort: str | None = None
     ativa: bool = True
+    rag: bool = False
+    top_k: int | None = None        # trechos recuperados; só vale com rag = true
 
     def parametros(self):
         """Parâmetros de geração enviados (só os definidos), para registro."""
@@ -48,6 +52,9 @@ class ConfigGeracao:
             dados["temperature"] = self.temperature
         if self.reasoning_effort is not None:
             dados["reasoning_effort"] = self.reasoning_effort
+        if self.rag:
+            dados["rag"] = True
+            dados["top_k"] = self.top_k
         return dados
 
 
@@ -110,6 +117,14 @@ def montar_config_geracao(nome, bruto):
     esforco = bruto.get("reasoning_effort")
     if esforco is not None and (not isinstance(esforco, str) or not esforco.strip()):
         raise ErroConfiguracao(f"{onde}: reasoning_effort deve ser um texto.")
+    rag = bruto.get("rag", False)
+    if not isinstance(rag, bool):
+        raise ErroConfiguracao(f"{onde}: rag deve ser true ou false.")
+    top_k = bruto.get("top_k")
+    if top_k is not None and not rag:
+        raise ErroConfiguracao(f"{onde}: top_k só faz sentido com rag = true.")
+    if rag:
+        top_k = _inteiro_positivo(top_k if top_k is not None else TOP_K_PADRAO, "top_k", onde)
     return ConfigGeracao(
         nome=nome,
         descricao=str(bruto.get("descricao", "")),
@@ -119,6 +134,8 @@ def montar_config_geracao(nome, bruto):
         temperature=float(temperatura) if temperatura is not None else None,
         reasoning_effort=esforco.strip() if esforco else None,
         ativa=bool(bruto.get("ativa", True)),
+        rag=rag,
+        top_k=top_k,
     )
 
 
@@ -166,6 +183,34 @@ def carregar_fluxo(caminho=ARQUIVO_PADRAO):
         max_caracteres=_inteiro_positivo(dados.get("max_caracteres", padrao.max_caracteres),
                                          "max_caracteres", "[fluxo]"),
     )
+
+
+@dataclass(frozen=True)
+class ParametrosRag:
+    """Parâmetros do RAG: modelo de embeddings, pasta do corpus e arquivo do índice."""
+
+    modelo_embedding: str = MODELO_EMBEDDING_PADRAO
+    pasta_corpus: str = "corpus"
+    arquivo_indice: str = "corpus/indice.json"
+
+
+def carregar_rag(caminho=ARQUIVO_PADRAO):
+    """Lê a tabela [rag] (opcional) e valida os campos."""
+    dados = ler_toml(caminho).get("rag", {})
+    if not isinstance(dados, dict):
+        raise ErroConfiguracao("[rag] deve ser uma tabela.")
+    desconhecidos = set(dados) - {"modelo_embedding", "pasta_corpus", "arquivo_indice"}
+    if desconhecidos:
+        raise ErroConfiguracao(f"[rag]: campo(s) desconhecido(s): "
+                               f"{', '.join(sorted(desconhecidos))}.")
+    padrao = ParametrosRag()
+    for campo in dados:
+        if not isinstance(dados[campo], str) or not dados[campo].strip():
+            raise ErroConfiguracao(f"[rag]: {campo} deve ser um texto não vazio.")
+    return ParametrosRag(
+        modelo_embedding=dados.get("modelo_embedding", padrao.modelo_embedding).strip(),
+        pasta_corpus=dados.get("pasta_corpus", padrao.pasta_corpus).strip(),
+        arquivo_indice=dados.get("arquivo_indice", padrao.arquivo_indice).strip())
 
 
 def escolher_configs(configs, nomes=None):

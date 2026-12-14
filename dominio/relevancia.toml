@@ -1,0 +1,17 @@
+# Gabarito da recuperação: números dos artigos do corpus que sustentam a resposta de cada caso.
+# Derivado do campo "referencia" de casos.toml ANTES de qualquer execução com RAG. Casos do tipo
+# "ausente" não têm artigo de referência (a recuperação não tem o que acertar) e ficam de fora.
+# Serve só para avaliar a recuperação e os indicadores de uso do contexto; nunca vai ao modelo.
+
+[artigos]
+C01 = [99]
+C02 = [97, 98]
+C03 = [110]
+C04 = [153]
+C05 = [155]
+C06 = [100]
+C09 = [100]
+C10 = [111, 112]
+C11 = [149, 150, 151, 152, 153, 154, 155]
+C13 = [98, 99, 100]
+C14 = [151, 155]

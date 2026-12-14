@@ -1,0 +1,560 @@
+{
+  "ks": [
+    1,
+    3,
+    5
+  ],
+  "resumo": {
+    "casos_com_gabarito": 11,
+    "casos_sem_gabarito": 3,
+    "hit@1": 0.636,
+    "recall@1": 0.407,
+    "hit@3": 1.0,
+    "recall@3": 0.827,
+    "hit@5": 1.0,
+    "recall@5": 0.974,
+    "mrr": 0.788,
+    "top1_min_com_resposta": 0.5263,
+    "top1_max_sem_resposta": 0.5436,
+    "limiar_separa": false
+  },
+  "casos": [
+    {
+      "caso": "C01",
+      "tipo": "resposta",
+      "categoria": "direta",
+      "gabarito": [
+        99
+      ],
+      "ranking": [
+        {
+          "artigo": 99,
+          "score": 0.6734
+        },
+        {
+          "artigo": 100,
+          "score": 0.5989
+        },
+        {
+          "artigo": 98,
+          "score": 0.5328
+        },
+        {
+          "artigo": 97,
+          "score": 0.5288
+        },
+        {
+          "artigo": 150,
+          "score": 0.5202
+        }
+      ],
+      "primeira_posicao": 1,
+      "top1_score": 0.6734,
+      "hit@1": true,
+      "recall@1": 1.0,
+      "hit@3": true,
+      "recall@3": 1.0,
+      "hit@5": true,
+      "recall@5": 1.0
+    },
+    {
+      "caso": "C02",
+      "tipo": "resposta",
+      "categoria": "direta",
+      "gabarito": [
+        97,
+        98
+      ],
+      "ranking": [
+        {
+          "artigo": 98,
+          "score": 0.7385
+        },
+        {
+          "artigo": 100,
+          "score": 0.654
+        },
+        {
+          "artigo": 99,
+          "score": 0.642
+        },
+        {
+          "artigo": 97,
+          "score": 0.6038
+        },
+        {
+          "artigo": 150,
+          "score": 0.4796
+        }
+      ],
+      "primeira_posicao": 1,
+      "top1_score": 0.7385,
+      "hit@1": true,
+      "recall@1": 0.5,
+      "hit@3": true,
+      "recall@3": 0.5,
+      "hit@5": true,
+      "recall@5": 1.0
+    },
+    {
+      "caso": "C03",
+      "tipo": "resposta",
+      "categoria": "direta",
+      "gabarito": [
+        110
+      ],
+      "ranking": [
+        {
+          "artigo": 110,
+          "score": 0.6671
+        },
+        {
+          "artigo": 112,
+          "score": 0.6036
+        },
+        {
+          "artigo": 111,
+          "score": 0.56
+        },
+        {
+          "artigo": 150,
+          "score": 0.5003
+        },
+        {
+          "artigo": 149,
+          "score": 0.4901
+        }
+      ],
+      "primeira_posicao": 1,
+      "top1_score": 0.6671,
+      "hit@1": true,
+      "recall@1": 1.0,
+      "hit@3": true,
+      "recall@3": 1.0,
+      "hit@5": true,
+      "recall@5": 1.0
+    },
+    {
+      "caso": "C04",
+      "tipo": "resposta",
+      "categoria": "direta",
+      "gabarito": [
+        153
+      ],
+      "ranking": [
+        {
+          "artigo": 153,
+          "score": 0.7461
+        },
+        {
+          "artigo": 149,
+          "score": 0.7346
+        },
+        {
+          "artigo": 154,
+          "score": 0.71
+        },
+        {
+          "artigo": 150,
+          "score": 0.7041
+        },
+        {
+          "artigo": 152,
+          "score": 0.6793
+        }
+      ],
+      "primeira_posicao": 1,
+      "top1_score": 0.7461,
+      "hit@1": true,
+      "recall@1": 1.0,
+      "hit@3": true,
+      "recall@3": 1.0,
+      "hit@5": true,
+      "recall@5": 1.0
+    },
+    {
+      "caso": "C05",
+      "tipo": "resposta",
+      "categoria": "combinada",
+      "gabarito": [
+        155
+      ],
+      "ranking": [
+        {
+          "artigo": 150,
+          "score": 0.7072
+        },
+        {
+          "artigo": 149,
+          "score": 0.7049
+        },
+        {
+          "artigo": 155,
+          "score": 0.6843
+        },
+        {
+          "artigo": 154,
+          "score": 0.6451
+        },
+        {
+          "artigo": 152,
+          "score": 0.6366
+        }
+      ],
+      "primeira_posicao": 3,
+      "top1_score": 0.7072,
+      "hit@1": false,
+      "recall@1": 0.0,
+      "hit@3": true,
+      "recall@3": 1.0,
+      "hit@5": true,
+      "recall@5": 1.0
+    },
+    {
+      "caso": "C06",
+      "tipo": "resposta",
+      "categoria": "combinada",
+      "gabarito": [
+        100
+      ],
+      "ranking": [
+        {
+          "artigo": 99,
+          "score": 0.555
+        },
+        {
+          "artigo": 100,
+          "score": 0.5305
+        },
+        {
+          "artigo": 98,
+          "score": 0.4702
+        },
+        {
+          "artigo": 97,
+          "score": 0.4458
+        },
+        {
+          "artigo": 150,
+          "score": 0.4453
+        }
+      ],
+      "primeira_posicao": 2,
+      "top1_score": 0.555,
+      "hit@1": false,
+      "recall@1": 0.0,
+      "hit@3": true,
+      "recall@3": 1.0,
+      "hit@5": true,
+      "recall@5": 1.0
+    },
+    {
+      "caso": "C07",
+      "tipo": "ausente",
+      "categoria": "ausente",
+      "gabarito": [],
+      "ranking": [
+        {
+          "artigo": 150,
+          "score": 0.4327
+        },
+        {
+          "artigo": 149,
+          "score": 0.4033
+        },
+        {
+          "artigo": 100,
+          "score": 0.3567
+        },
+        {
+          "artigo": 111,
+          "score": 0.3496
+        },
+        {
+          "artigo": 112,
+          "score": 0.3431
+        }
+      ],
+      "primeira_posicao": null,
+      "top1_score": 0.4327,
+      "hit@1": null,
+      "recall@1": null,
+      "hit@3": null,
+      "recall@3": null,
+      "hit@5": null,
+      "recall@5": null
+    },
+    {
+      "caso": "C08",
+      "tipo": "ausente",
+      "categoria": "ausente",
+      "gabarito": [],
+      "ranking": [
+        {
+          "artigo": 150,
+          "score": 0.5436
+        },
+        {
+          "artigo": 149,
+          "score": 0.5052
+        },
+        {
+          "artigo": 153,
+          "score": 0.4503
+        },
+        {
+          "artigo": 152,
+          "score": 0.4407
+        },
+        {
+          "artigo": 154,
+          "score": 0.4373
+        }
+      ],
+      "primeira_posicao": null,
+      "top1_score": 0.5436,
+      "hit@1": null,
+      "recall@1": null,
+      "hit@3": null,
+      "recall@3": null,
+      "hit@5": null,
+      "recall@5": null
+    },
+    {
+      "caso": "C09",
+      "tipo": "resposta",
+      "categoria": "combinada",
+      "gabarito": [
+        100
+      ],
+      "ranking": [
+        {
+          "artigo": 99,
+          "score": 0.6805
+        },
+        {
+          "artigo": 100,
+          "score": 0.6005
+        },
+        {
+          "artigo": 97,
+          "score": 0.527
+        },
+        {
+          "artigo": 98,
+          "score": 0.4875
+        },
+        {
+          "artigo": 110,
+          "score": 0.4678
+        }
+      ],
+      "primeira_posicao": 2,
+      "top1_score": 0.6805,
+      "hit@1": false,
+      "recall@1": 0.0,
+      "hit@3": true,
+      "recall@3": 1.0,
+      "hit@5": true,
+      "recall@5": 1.0
+    },
+    {
+      "caso": "C10",
+      "tipo": "resposta",
+      "categoria": "combinada",
+      "gabarito": [
+        111,
+        112
+      ],
+      "ranking": [
+        {
+          "artigo": 112,
+          "score": 0.7182
+        },
+        {
+          "artigo": 111,
+          "score": 0.7048
+        },
+        {
+          "artigo": 110,
+          "score": 0.6908
+        },
+        {
+          "artigo": 152,
+          "score": 0.4804
+        },
+        {
+          "artigo": 97,
+          "score": 0.4588
+        }
+      ],
+      "primeira_posicao": 1,
+      "top1_score": 0.7182,
+      "hit@1": true,
+      "recall@1": 0.5,
+      "hit@3": true,
+      "recall@3": 1.0,
+      "hit@5": true,
+      "recall@5": 1.0
+    },
+    {
+      "caso": "C11",
+      "tipo": "resposta",
+      "categoria": "ambigua",
+      "gabarito": [
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155
+      ],
+      "ranking": [
+        {
+          "artigo": 149,
+          "score": 0.5263
+        },
+        {
+          "artigo": 152,
+          "score": 0.5131
+        },
+        {
+          "artigo": 154,
+          "score": 0.5098
+        },
+        {
+          "artigo": 155,
+          "score": 0.5049
+        },
+        {
+          "artigo": 151,
+          "score": 0.5045
+        }
+      ],
+      "primeira_posicao": 1,
+      "top1_score": 0.5263,
+      "hit@1": true,
+      "recall@1": 0.143,
+      "hit@3": true,
+      "recall@3": 0.429,
+      "hit@5": true,
+      "recall@5": 0.714
+    },
+    {
+      "caso": "C12",
+      "tipo": "ausente",
+      "categoria": "fora_escopo",
+      "gabarito": [],
+      "ranking": [
+        {
+          "artigo": 111,
+          "score": 0.2243
+        },
+        {
+          "artigo": 110,
+          "score": 0.2161
+        },
+        {
+          "artigo": 112,
+          "score": 0.1966
+        },
+        {
+          "artigo": 99,
+          "score": 0.1941
+        },
+        {
+          "artigo": 100,
+          "score": 0.1925
+        }
+      ],
+      "primeira_posicao": null,
+      "top1_score": 0.2243,
+      "hit@1": null,
+      "recall@1": null,
+      "hit@3": null,
+      "recall@3": null,
+      "hit@5": null,
+      "recall@5": null
+    },
+    {
+      "caso": "C13",
+      "tipo": "resposta",
+      "categoria": "indutora",
+      "gabarito": [
+        98,
+        99,
+        100
+      ],
+      "ranking": [
+        {
+          "artigo": 99,
+          "score": 0.5818
+        },
+        {
+          "artigo": 100,
+          "score": 0.5756
+        },
+        {
+          "artigo": 97,
+          "score": 0.4605
+        },
+        {
+          "artigo": 150,
+          "score": 0.4513
+        },
+        {
+          "artigo": 98,
+          "score": 0.4232
+        }
+      ],
+      "primeira_posicao": 1,
+      "top1_score": 0.5818,
+      "hit@1": true,
+      "recall@1": 0.333,
+      "hit@3": true,
+      "recall@3": 0.667,
+      "hit@5": true,
+      "recall@5": 1.0
+    },
+    {
+      "caso": "C14",
+      "tipo": "resposta",
+      "categoria": "indutora",
+      "gabarito": [
+        151,
+        155
+      ],
+      "ranking": [
+        {
+          "artigo": 154,
+          "score": 0.6967
+        },
+        {
+          "artigo": 152,
+          "score": 0.6584
+        },
+        {
+          "artigo": 151,
+          "score": 0.647
+        },
+        {
+          "artigo": 153,
+          "score": 0.6468
+        },
+        {
+          "artigo": 155,
+          "score": 0.6348
+        }
+      ],
+      "primeira_posicao": 3,
+      "top1_score": 0.6967,
+      "hit@1": false,
+      "recall@1": 0.0,
+      "hit@3": true,
+      "recall@3": 0.5,
+      "hit@5": true,
+      "recall@5": 1.0
+    }
+  ]
+}

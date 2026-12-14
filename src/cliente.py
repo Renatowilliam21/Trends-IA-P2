@@ -57,6 +57,30 @@ def extrair_texto_e_uso(dados):
             _inteiro(uso.get("completion_tokens")), _inteiro(uso.get("total_tokens")))
 
 
+def levantar_erro_http(resposta, modelo):
+    """Traduz um status HTTP diferente de 200 em ErroServico (compartilhado com os embeddings)."""
+    status = resposta.status_code
+    detalhe = _detalhe_do_erro(resposta)
+    if status in (401, 403):
+        raise ErroServico("Credencial inválida ou sem permissão. Confira OPENAI_API_KEY no .env.",
+                          fatal=True)
+    if status == 404 or "model_not_found" in detalhe:
+        raise ErroServico(f"Modelo '{modelo}' não encontrado ou sem acesso. "
+                          "Confira OPENAI_MODEL ou configuracoes.toml.", fatal=True)
+    if status == 429 and "insufficient_quota" in detalhe:
+        raise ErroServico("Sem crédito na conta da API. A assinatura do ChatGPT não inclui a "
+                          "API: adicione crédito em platform.openai.com.", fatal=True)
+    if status == 429:
+        raise ErroServico("Limite de uso excedido. Aguarde e tente de novo.",
+                          transitorio=True)
+    if status >= 500:
+        raise ErroServico("O serviço está indisponível no momento.", transitorio=True)
+    if status != 200:
+        motivo = _mensagem_curta(resposta)
+        raise ErroServico(f"Requisição recusada pelo serviço (HTTP {status})"
+                          + (f": {motivo}" if motivo else "."))
+
+
 def chamar_modelo(corpo, servico):
     """Envia a requisição e devolve a resposta com latência e tokens. Levanta ErroAssistente."""
     cabecalhos = {"Authorization": f"Bearer {servico.chave}",
@@ -75,26 +99,7 @@ def chamar_modelo(corpo, servico):
         raise ErroServico("Falha de comunicação com o serviço.", transitorio=True)
     latencia = time.perf_counter() - inicio
 
-    status = resposta.status_code
-    detalhe = _detalhe_do_erro(resposta)
-    if status in (401, 403):
-        raise ErroServico("Credencial inválida ou sem permissão. Confira OPENAI_API_KEY no .env.",
-                          fatal=True)
-    if status == 404 or "model_not_found" in detalhe:
-        raise ErroServico(f"Modelo '{corpo.get('model')}' não encontrado ou sem acesso. "
-                          "Confira OPENAI_MODEL ou configuracoes.toml.", fatal=True)
-    if status == 429 and "insufficient_quota" in detalhe:
-        raise ErroServico("Sem crédito na conta da API. A assinatura do ChatGPT não inclui a "
-                          "API: adicione crédito em platform.openai.com.", fatal=True)
-    if status == 429:
-        raise ErroServico("Limite de uso excedido. Aguarde e tente de novo.",
-                          transitorio=True)
-    if status >= 500:
-        raise ErroServico("O serviço está indisponível no momento.", transitorio=True)
-    if status != 200:
-        motivo = _mensagem_curta(resposta)
-        raise ErroServico(f"Requisição recusada pelo serviço (HTTP {status})"
-                          + (f": {motivo}" if motivo else "."))
+    levantar_erro_http(resposta, corpo.get("model"))
     try:
         dados = resposta.json()
     except ValueError:
